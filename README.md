@@ -1,37 +1,35 @@
-# ASTRA AI PRO
+name: Build ASTRA AI PRO APK
 
-Мобильный AI-ассистент для Android.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build-apk.yml'
 
-## Выбор искусственного интеллекта
+jobs:
+  build:
+    runs-on: ubuntu-latest
 
-В приложении планируется поддержка следующих моделей:
+    steps:
+      - uses: actions/checkout@v4
 
-- GPT
-- Claude
-- Gemini
-- DeepSeek
-- Llama
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
-## Основные функции
+      - name: Extract project
+        run: |
+          unzip ASTRA_AI_PRO_Android_Project.zip -d project
 
-- Общение с искусственным интеллектом.
-- Выбор модели перед отправкой сообщения.
-- Отображение ответов в чате.
-- Простой и удобный интерфейс.
-- Поддержка Android.
+      - name: Build APK
+        working-directory: project/ASTRA_AI_PRO_Android_Project
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
-## Важная информация
-
-Этот репозиторий предназначен для разработки ASTRA AI PRO.
-
-Для полноценной работы с моделями потребуется подключить сервер API.
-
-API-ключи необходимо хранить на сервере. Не размещайте их в открытом коде приложения или GitHub.
-
-## Статус проекта
-
-Подготовка исходного Android-проекта.
-
-## Разработчик
-
-ASTRA AI PRO.
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ASTRA-AI-PRO-APK
+          path: project/**/app/build/outputs/apk/debug/app-debug.apk
